@@ -1,0 +1,67 @@
+---
+title: "W11_contrast_coding"
+author: "HJC"
+format: html
+editor: visual
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+library(MASS)
+
+spr <- read.csv("kushWuKhurana-spr.txt")
+npi.data <- subset(spr, grepl("NPI-ever", cond) & region == 11)
+npi.data$Condition <- factor(sub("NPI-ever-", "", npi.data$cond), 
+                             levels = c("LIC", "INT", "NoL"))
+unique(npi.data$cond)
+glimpse(npi.data)
+contrasts(npi.data$Condition)
+
+# each line inside data.frame() represents a column
+# currently, each associate predictor's coefficient is in each column, 
+# so this is a contrast matrix
+C <- data.frame(
+  Intercept = 1,
+  npi.n = c( 0.50, 0.50, 0.50, -0.50, -0.50, -0.50), # NPI type (ever vs. any)
+  gramm = c( 0.25, -0.50, 0.25, 0.25, -0.50, 0.25), 
+                          # grammaticality (irrelavant vs. licensed vs. absent)
+  illusion = c(-0.50, 0.00, 0.50, -0.50, 0.00, 0.50), # illusion (irr vs. lic vs. abs)
+  npi.gramm = c( 0.25, -0.50, 0.25, -0.25, 0.50, -0.25), # interaction term 1
+  ill.gramm = c(-0.50, 0.00, 0.50, 0.50, 0.00, -0.50) # interaction term 2
+)
+
+colSums(C[,-1])
+crossprod(as.matrix(C))
+class(C[,-1])
+
+glimpse(C)
+
+# we do NOT need to solve C to get a contrast matrix
+## Contrast matrx - one row per condition; 
+## one column per coefficient for the associate predictor
+H_mat <- MASS::fractions(solve(C))
+H_mat
+MASS::fractions(solve(C))
+glimpse(X)
+contrasts(X)
+
+# Step 4: assign and fit
+contrasts(npi.data$Condition) <- as.matrix(C[,-1])
+
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).

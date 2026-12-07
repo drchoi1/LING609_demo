@@ -1,0 +1,35 @@
+---
+title: "Hypothesis_matrix_261119"
+author: "HJC"
+format: html
+editor: visual
+---
+
+## Contrast coding
+
+```{r}
+install.packages('MASS')
+library(MASS)
+
+H <- rbind(
+  Intercept = c(mu_a = 1/3, mu_b = 1/3, mu_c = 1/3),
+  AvB = c(mu_a = 1/2, mu_b = -1/2, mu_c = 0),
+  BvC = c(mu_a = 0, mu_b = 1/2, mu_c = -1/2)
+)
+
+print(H)
+
+# solve(): outputs inverse of the input matrix
+X <- fractions(solve(H))
+MASS::fractions(X)  # prints fractions
+
+print(X)
+```
+
+The contrast matrix is fed into our linear model as predictors:\
+y_i \~ N(alpha + beta_AvB \* x_AvB + beta_BvC \* x_BvC, sigma2)
+
+Meaning:\
+- y_A = alpha + beta_AvB \* (4/3) + beta_BvC \* (2/3)\
+- y_B = alpha + beta_AvB \* (-2/3) + beta_BvC \* (2/3)\
+- y_C = alpha + beta_AvB \* (-2/3) + beta_BvC \* (-4/3)
